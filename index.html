@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sawasdee Thailand!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a family travel magazine that works like an app; playful, short lines
@@ -61,7 +63,7 @@ input[type=text],input[type=number],select.f{font:16px Figtree;padding:8px 12px;
 .tl li{display:grid;grid-template-columns:88px 28px minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--line)}
 .tl time{font:600 16px Mitr,sans-serif;color:var(--pinkd);white-space:nowrap;text-align:right}
 .tl input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--pink)}
-.tl .done{text-decoration:line-through;opacity:.55}.tl small{display:block;color:var(--mut);font-size:14px}
+.tl .done{text-decoration:line-through;opacity:.55}.tlx{min-width:0}.tlx .ml{margin-left:6px}.tl small{display:block;color:var(--mut);font-size:14px}
 .hl{border-left:5px solid var(--mango);background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}.hl.teen{border-color:var(--teal)}
 .hl b{display:block;font-size:14px;color:var(--pinkd)}.hl.teen b{color:var(--teal)}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
@@ -100,6 +102,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 8px;b
 .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.recs div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.recs b{display:block;color:var(--pinkd);font-size:14px}
 .empty{color:var(--mut);font-style:italic}
 footer{font-size:14px;color:var(--mut)}
+.itbar{position:sticky;top:60px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}.itbar .wrap{display:flex;gap:8px;overflow-x:auto}.itbar button{flex:none}.city{scroll-margin-top:120px}
+.ml{display:inline-block;font-size:13px;font-weight:700;color:var(--teal);border:1.5px solid currentColor;border-radius:999px;padding:0 8px;margin-left:4px;text-decoration:none;white-space:nowrap;vertical-align:1px}
 @media(max-width:860px){.hgrid,.two,.dgrid,.mapw{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
 @media(max-width:600px){.dest{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:66px 26px minmax(0,1fr)}.tl time{font-size:14px}.pk{columns:1}.prow{grid-template-columns:80px minmax(0,1fr) 90px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l)": ";font-weight:700}}
@@ -107,7 +111,7 @@ footer{font-size:14px;color:var(--mut)}
 </style>
 </head>
 <body>
-<nav class="pnav" aria-label="Pages"><a href="#home">Home</a><a href="#bangkok">Bangkok</a><a href="#food">Food</a><a href="#experiences">Experiences</a><a href="#shopping">Shopping</a><a href="#huahin">Hua Hin</a><a href="#phuket">Phuket</a><a href="#guide">Travel Guide</a>
+<nav class="pnav" aria-label="Pages"><a href="#home">Home</a><a href="#itinerary">Itinerary</a><a href="#food">Food</a><a href="#experiences">Experiences</a><a href="#shopping">Shopping</a><a href="#map">Map</a><a href="#guide">Travel Guide</a>
 <label class="who">You: <select id="whoSel" aria-label="Who is using the site"></select></label></nav>
 
 <!-- HOME -->
@@ -169,27 +173,6 @@ footer{font-size:14px;color:var(--mut)}
  <div class="form" id="upWrap"><input type="file" id="upFile" accept="image/*" aria-label="Choose a photo"><input type="text" id="upCap" placeholder="Caption" maxlength="80" aria-label="Caption"><select class="f" id="upDest" aria-label="Destination"><option>Bangkok</option><option>Hua Hin</option><option>Phuket</option></select><button id="upBtn" type="button">Upload</button></div>
  <p class="sync" id="upMsg"></p>
  <div class="gal" id="gal"></div>
-</div></section>
-</div>
-
-<!-- BANGKOK -->
-<div class="page" id="p-bangkok">
-<section class="band"><div class="wrap">
- <h2>Bangkok, four days</h2>
- <p class="sub">Culture in the morning. Food, shopping or fun in the afternoon. Markets and dinner at night. Base: Marriott Marquis Queen's Park, Sukhumvit.</p>
- <div class="note"><b>Royal ceremony, 15 to 19 Dec.</b> Grand Palace access is likely restricted after Mon 14, and Wed 16 is a public holiday. The days below are planned around it. <a href="#guide">Details</a></div>
- <div class="chips" id="jump"></div>
- <div id="days"></div>
-</div></section>
-<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
- <h2>Bangkok adventure map</h2>
- <p class="sub">Pick a day to see the route. Tap a pin.</p>
- <div class="legend" id="bf"></div><div class="legend" id="bc"></div>
- <div class="mapw"><div class="fig"><svg id="bmap" aria-label="Bangkok map"></svg></div>
- <div><div class="card" id="binfo"><h3>Tap a pin</h3><p class="sub">Pink house is the hotel. Teal ribbon is the river.</p></div>
- <div class="card"><h3>Getting around</h3><ul><li><b>Old town:</b> MRT QSNCC to Sanam Chai.</li><li><b>Siam:</b> BTS Phrom Phong to Siam.</li><li><b>River:</b> BTS Saphan Taksin, then a boat.</li><li><b>Rooftops:</b> short Grab ride.</li></ul></div></div></div>
- <p class="sub" style="margin-top:10px">Drawn map, not to scale. Every stop opens in Google Maps.</p>
- <div class="mlist" id="blist"></div>
 </div></section>
 </div>
 
@@ -259,8 +242,23 @@ footer{font-size:14px;color:var(--mut)}
 </div></section>
 </div>
 
-<!-- HUA HIN -->
-<div class="page" id="p-huahin">
+<!-- ITINERARY -->
+<div class="page" id="p-itinerary">
+<section class="band" style="padding-bottom:10px"><div class="wrap"><h2>Itinerary · 14 to 24 December</h2><p class="sub">Bangkok, then Joachim's wedding in Hua Hin, then the beach in Phuket.</p></div></section>
+<div class="itbar"><div class="wrap"><button data-city="it-bkk">Bangkok · 14 to 17</button><button data-city="it-hh">Hua Hin · 18 to 21</button><button data-city="it-pk">Phuket · 21 to 24</button></div></div>
+<div class="city" id="it-bkk">
+<section class="band"><div class="wrap">
+ <h2>Bangkok, four days</h2>
+ <p class="sub">Culture in the morning. Food, shopping or fun in the afternoon. Markets and dinner at night. Base: Marriott Marquis Queen's Park, Sukhumvit.</p>
+ <div class="note"><b>Royal ceremony, 15 to 19 Dec.</b> Grand Palace access is likely restricted after Mon 14, and Wed 16 is a public holiday. The days below are planned around it. <a href="#guide">Details</a></div>
+ <div class="chips" id="jump"></div>
+ <div id="days"></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><a class="btn" href="#map" style="background:var(--pink);border-color:var(--pink);color:#fff">See every stop on the trip map</a></div></section>
+</div>
+
+<div class="cityhead band" style="background:var(--teal);color:#fff;padding-block:18px"><div class="wrap"><h2 style="margin:0">Hua Hin</h2></div></div>
+<div class="city" id="it-hh">
 <section class="band" style="background:var(--teal);color:#fff"><div class="wrap">
  <h2>Hua Hin: Joachim's wedding</h2>
  <p>Fri 18 to Mon 21 Dec. Wedding first, beach and markets in the gaps.</p>
@@ -274,8 +272,8 @@ footer{font-size:14px;color:var(--mut)}
  <h2>Wedding weekend plan</h2>
  <p class="sub">Wedding events come first. Fill in the times when the couple shares the schedule.</p>
  <table class="stack" style="max-width:980px"><thead><tr><th>Day</th><th>Wedding</th><th>Free time ideas</th></tr></thead><tbody>
-  <tr><td data-l="Day">Fri 18</td><td data-l="Wedding"><span class="ph">event and time to confirm</span></td><td data-l="Free time ideas">Drive down in the morning. Beach walk, then Tamarind Market (food) and Cicada Market (art and music), across the road from each other, from about 4 to 5 PM.</td></tr>
-  <tr><td data-l="Day">Sat 19</td><td data-l="Wedding"><span class="ph">event and time to confirm</span></td><td data-l="Free time ideas">Khao Takiab temple and beach in the morning, or Vana Nava water park (11 AM to 5 PM) for the teens.</td></tr>
+  <tr><td data-l="Day">Fri 18</td><td data-l="Wedding"><span class="ph">event and time to confirm</span></td><td data-l="Free time ideas">Drive down in the morning. Beach walk, then Tamarind Market (food) <a class="ml" href="https://www.google.com/maps/search/?api=1&query=Tamarind%20Market%20Hua%20Hin" target="_blank" rel="noopener">Map</a> and Cicada Market (art and music) <a class="ml" href="https://www.google.com/maps/search/?api=1&query=Cicada%20Market%20Hua%20Hin" target="_blank" rel="noopener">Map</a>, across the road from each other, from about 4 to 5 PM.</td></tr>
+  <tr><td data-l="Day">Sat 19</td><td data-l="Wedding"><span class="ph">event and time to confirm</span></td><td data-l="Free time ideas">Khao Takiab temple and beach in the morning, or <a class="ml" href="https://www.google.com/maps/search/?api=1&query=Khao%20Takiab%20Hua%20Hin" target="_blank" rel="noopener">Map</a> Vana Nava water park (11 AM to 5 PM) <a class="ml" href="https://www.google.com/maps/search/?api=1&query=Vana%20Nava%20Water%20Jungle%20Hua%20Hin" target="_blank" rel="noopener">Map</a> for the teens.</td></tr>
   <tr><td data-l="Day">Sun 20</td><td data-l="Wedding"><span class="ph">event and time to confirm</span></td><td data-l="Free time ideas">Pool and beach recovery day. Cicada and Tamarind are open again tonight.</td></tr>
   <tr><td data-l="Day">Mon 21</td><td data-l="Wedding"><span class="ph">farewell brunch? to confirm</span></td><td data-l="Free time ideas">Check out late morning. Van to Bangkok airport, evening flight to <a href="#phuket">Phuket</a>.</td></tr>
  </tbody></table>
@@ -285,14 +283,7 @@ footer{font-size:14px;color:var(--mut)}
  <h2>Things to do</h2>
  <div class="grid" id="hhx"></div>
 </div></section>
-<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
- <h2>Hua Hin map</h2>
- <p class="sub">Tap a pin. Sea on the right.</p>
- <div class="legend" id="hc"></div>
- <div class="mapw"><div class="fig"><svg id="hmap" aria-label="Hua Hin map"></svg></div>
- <div><div class="card" id="hinfo"><h3>Tap a pin</h3><p class="sub">Town centre at the top, Khao Takiab at the bottom.</p></div></div></div>
- <div class="mlist" id="hlist"></div>
-</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><a class="btn" href="#map" style="background:var(--pink);border-color:var(--pink);color:#fff">See every stop on the trip map</a></div></section>
 <section class="band"><div class="wrap">
  <h2>Family restaurant shortlist</h2>
  <div class="grid" id="hhr"></div>
@@ -300,19 +291,19 @@ footer{font-size:14px;color:var(--mut)}
 </div></section>
 </div>
 
-<!-- PHUKET -->
-<div class="page" id="p-phuket">
+<div class="cityhead band" style="background:linear-gradient(160deg,#ff6f61,#ffb703);padding-block:18px"><div class="wrap"><h2 style="margin:0">Phuket</h2></div></div>
+<div class="city" id="it-pk">
 <section class="band" style="background:linear-gradient(160deg,#ff6f61,#ffb703);color:#22142a"><div class="wrap">
- <h2>Phuket: island finale</h2>
- <p style="font-weight:600">Mon 21 evening to Thu 24 afternoon. Islands, beaches and one last sunset.</p>
+ <h2>Phuket: beach time</h2>
+ <p style="font-weight:600">Mon 21 evening to Thu 24 afternoon. Beaches, beach clubs and sunsets. No rushing.</p>
  <div class="grid">
   <div class="card"><h3>Getting here, Mon 21</h3><p>No confirmed direct flight from Hua Hin. The easy route: private van to Bangkok Suvarnabhumi (about 3.5 hours), then a 1.5-hour flight to Phuket.</p><button data-go="xfer">See all options</button></div>
   <div class="card"><h3>Our base</h3><p>Hotel: <span class="ph">to confirm</span></p><p>Flight in: <span class="ph">to confirm</span></p><p>Flight out, Thu 24: <span class="ph">to confirm</span></p></div>
-  <div class="card"><h3>Good to know</h3><ul><li>December is high season on the Andaman side: calm seas, sunny days, busy beaches.</li><li>Book boat trips and the airport transfer ahead.</li><li>The airport is in the north. Allow 1 to 1.5 hours from Kata or Patong.</li></ul></div>
+  <div class="card"><h3>Good to know</h3><ul><li>December is high season on the Andaman side: calm seas, sunny days, busy beaches.</li><li>Book beach-club day beds and the airport transfer ahead.</li><li>The airport is in the north. Allow 1 to 1.5 hours from Kata or Patong.</li></ul></div>
  </div>
 </div></section>
 <section class="band"><div class="wrap">
- <h2>Two and a half days</h2>
+ <h2>Two and a half lazy days</h2>
  <div id="pdays"></div>
 </div></section>
 <section class="band" id="xfer" style="background:var(--soft)"><div class="wrap">
@@ -325,14 +316,21 @@ footer{font-size:14px;color:var(--mut)}
   <tr><td data-l="Option"><b>Private car all the way</b><br><span class="sub">About 600 to 650 km.</span></td><td data-l="Door to door">About 9 to 13 hours</td><td data-l="Verdict">Not worth it after a wedding weekend.</td></tr>
  </tbody></table>
 </div></section>
-<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
- <h2>Phuket map</h2>
- <p class="sub">Tap a pin. Boat trips are in the corner box.</p>
- <div class="legend" id="pc"></div>
- <div class="mapw"><div class="fig"><svg id="pmap" aria-label="Phuket map"></svg></div>
- <div><div class="card" id="pinfo"><h3>Tap a pin</h3><p class="sub">Airport at the top. Beaches down the west coast.</p></div>
- <div class="card"><h3>Phuket food to try</h3><ul><li><b>Mee Hokkien:</b> Phuket's yellow noodles</li><li><b>Moo hong:</b> slow-braised pork belly</li><li><b>Dim sum breakfast</b> in Old Town</li><li><b>Grilled seafood</b> by the beach</li></ul><p class="sub">Old Town favourites: One Chun*, Mee Ton Poe*, Raya*.</p></div></div></div>
- <div class="mlist" id="plist"></div>
+<section class="band" style="padding-top:0"><div class="wrap"><a class="btn" href="#map" style="background:var(--pink);border-color:var(--pink);color:#fff">See every stop on the trip map</a></div></section>
+</div>
+
+</div>
+
+<!-- MAP -->
+<div class="page" id="p-map">
+<section class="band"><div class="wrap">
+ <h2>The trip map</h2>
+ <p class="sub">Every stop, numbered in order and coloured by day. Tap a pin for the plan and directions. Pins are approximate; Google Maps has the exact spot.</p>
+ <div class="legend" id="lmDays" role="group" aria-label="Filter by day"></div>
+ <div class="legend" id="lmRegion" role="group" aria-label="Jump to area"></div>
+ <div id="lmap" style="height:min(70vh,620px);min-height:380px;border-radius:20px;border:1px solid var(--line);overflow:hidden;z-index:0"></div>
+ <p class="sync" id="lmMsg" style="margin-top:8px"></p>
+ <div class="mlist" id="lmList"></div>
 </div></section>
 </div>
 
@@ -387,6 +385,12 @@ footer{font-size:14px;color:var(--mut)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Google Maps links */
+const PL=[['Grand Palace','Grand Palace Bangkok'],['Wat Pho','Wat Pho Bangkok'],['Wat Arun','Wat Arun Bangkok'],['Flower market','Pak Khlong Talat Bangkok'],['Pak Khlong','Pak Khlong Talat Bangkok'],['SookSiam','SookSiam ICONSIAM Bangkok'],['ICONSIAM','ICONSIAM Bangkok'],['Jim Thompson House','Jim Thompson House Bangkok'],['Jim Thompson restaurant','Jim Thompson Restaurant Bangkok'],['MBK','MBK Center Bangkok'],['Victory Monument','Victory Monument boat noodles Bangkok'],['Siam Paragon','Siam Paragon Bangkok'],['Siam Square','Siam Square Bangkok'],['Erawan','Erawan Shrine Bangkok'],['centralwOrld','centralwOrld Bangkok'],['Thong Lo','Thong Lo Bangkok'],['Damnoen Saduak','Damnoen Saduak Floating Market'],['Maeklong','Maeklong Railway Market'],['Mahanakhon','King Power Mahanakhon SkyWalk Bangkok'],['Prachak','Prachak Roasted Duck Bangkok'],['Benchakitti','Benchakitti Forest Park Bangkok'],['Asiatique','Asiatique The Riverfront Bangkok'],['Jay Fai','Raan Jay Fai Bangkok'],['Thipsamai','Thipsamai Pad Thai Pratu Phi Bangkok'],['Golden Mount','Wat Saket Golden Mount Bangkok'],['Wat Suthat','Wat Suthat Bangkok'],['Wat Traimit','Wat Traimit Bangkok'],['Talat Noi','Talat Noi Bangkok'],['T&K Seafood','T&K Seafood Yaowarat Bangkok'],['Guay Jub Ouan Pochana','Guay Jub Ouan Pochana Bangkok'],['Pa Tong Go Savoey','Pa Tong Go Savoey Bangkok'],['Yaowarat','Yaowarat Road Bangkok'],['Chinatown','Yaowarat Road Bangkok'],['Krua Apsorn','Krua Apsorn Bangkok'],['Kor Panich','Kor Panich Bangkok'],['Go-Ang','Go-Ang Kaomunkai Pratunam Bangkok'],['Marriott Marquis','Bangkok Marriott Marquis Queens Park'],['Octave','Octave Rooftop Bar Bangkok'],['Sky Bar','Sky Bar Lebua Bangkok'],['Above Eleven','Above Eleven Bangkok'],['Sampeng','Sampeng Lane Bangkok'],['Hua Hin Beach','Hua Hin Beach'],['Vana Nava','Vana Nava Water Jungle Hua Hin'],['Tamarind','Tamarind Market Hua Hin'],['Cicada','Cicada Market Hua Hin'],['Khao Takiab','Khao Takiab Hua Hin'],['Phraya Nakhon','Phraya Nakhon Cave'],['Monsoon Valley','Monsoon Valley Vineyard Hua Hin'],['Hua Hin Night Market','Hua Hin Night Market'],['Baan Itsara','Baan Itsara Hua Hin'],['Ketsarin','Ketsarin Restaurant Hua Hin'],['Big Fish','Big Fish and Bar Hua Hin Marriott'],['Catch Beach Club','Catch Beach Club Phuket'],['Café del Mar','Cafe del Mar Phuket'],['Coral Island','Coral Island Phuket'],['Kata Noi','Kata Noi Beach Phuket'],['Kata','Kata Beach Phuket'],['Karon','Karon Beach Phuket'],['Promthep','Promthep Cape Phuket'],['Old Phuket Town','Old Phuket Town'],['Phang Nga','Phang Nga Bay'],['Big Buddha','Big Buddha Phuket'],['Wat Chalong','Wat Chalong Phuket'],['Suvarnabhumi','Suvarnabhumi Airport'],['Bangkok airport','Suvarnabhumi Airport'],['Floating market','Damnoen Saduak Floating Market']];
+const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const mapA=q=>' <a class="ml" href="'+gm(q)+'" target="_blank" rel="noopener">Map</a>';
+const withMap=t=>{const s=String(t);const hit=PL.find(p=>s.includes(p[0]));return hit?s+mapA(hit[1]):s};
+
 const local={get(k,d){try{const v=localStorage.getItem('sth-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sth-'+k,JSON.stringify(v))}catch(e){}}};
 
 /* shared state: db when available, this device otherwise */
@@ -453,7 +457,7 @@ function renderDay(d){
  return '<h3 style="font-size:clamp(22px,3vw,30px)">'+d.title.replace(/^Day (\d): /,'Day $1 · ')+'</h3><p class="sub">'+d.sub+'</p>'+
   (d.toggle?'<div class="chips" role="group"><b style="align-self:center">'+d.toggle.q+'</b>'+d.toggle.opts.map((o,i)=>'<button data-tog="'+d.toggle.key+'" data-v="'+i+'" aria-pressed="'+(i===k)+'">'+o+'</button>').join('')+'</div>':'')+
   '<div class="dgrid"><ol class="tl">'+items.map((it,i)=>{const id=d.id+'-'+k+'-'+i,t=pick(it[1],k),n=it[2]?pick(it[2],k):'';
-   return '<li><time>'+it[0]+'</time><input type="checkbox" id="'+id+'" data-done="'+id+'"'+(done[id]?' checked':'')+'><label for="'+id+'" class="'+(done[id]?'done':'')+'">'+t+(n?'<small>'+n+'</small>':'')+'</label></li>'}).join('')+
+   return '<li><time>'+it[0]+'</time><input type="checkbox" id="'+id+'" data-done="'+id+'"'+(done[id]?' checked':'')+'><div class="tlx"><label for="'+id+'" class="'+(done[id]?'done':'')+'">'+t+'</label>'+(PL.find(p=>String(t).includes(p[0]))?mapA(PL.find(p=>String(t).includes(p[0]))[1]):'')+(n?'<small>'+n+'</small>':'')+'</div></li>'}).join('')+
   '</ol><div>'+(h[0]?'<div class="hl"><b>Family highlight</b>'+h[0]+'</div><div class="hl teen"><b>Teen pick</b>'+h[1]+'</div>':'')+side+'</div></div>';
 }
 $('#jump').innerHTML=D.map(d=>'<button data-jump="'+d.id+'">'+d.tab+'</button>').join('')+'<a class="btn" href="#huahin">Fri 18 · Hua Hin</a>';
@@ -508,7 +512,7 @@ function renderPassport(){
  $('#fpcount').textContent=tried===FP.length?'Passport complete!':tried+' of '+FP.length+' tried';
  $('#fpbar').style.width=(tried/FP.length*100)+'%';
  $('#fplead').innerHTML=m.length?m.map(n=>'<div><b>'+FP.filter((f,i)=>(fp[i]||[]).includes(n)).length+'</b><span>'+esc(n)+'</span></div>').join(''):'<p class="empty">Add names on Home to race each other.</p>';
- $('#fp').innerHTML=FP.map((f,i)=>{const who=fp[i]||[];return '<article class="fbc'+(who.length?' ate':'')+'"><svg viewBox="0 0 120 90" aria-hidden="true">'+dish(f[3],f[4],f[5])+'</svg><div><h3>'+f[0]+'</h3><p>'+f[1]+'</p><p class="where">'+esc(f[2])+'</p><div class="pp">'+ppl.map(n=>'<button data-fp="'+i+'" data-n="'+esc(n)+'" aria-pressed="'+who.includes(n)+'">'+esc(n)+'</button>').join('')+'</div></div></article>'}).join('');
+ $('#fp').innerHTML=FP.map((f,i)=>{const who=fp[i]||[];return '<article class="fbc'+(who.length?' ate':'')+'"><svg viewBox="0 0 120 90" aria-hidden="true">'+dish(f[3],f[4],f[5])+'</svg><div><h3>'+f[0]+'</h3><p>'+f[1]+'</p><p class="where">'+withMap(esc(f[2]))+'</p><div class="pp">'+ppl.map(n=>'<button data-fp="'+i+'" data-n="'+esc(n)+'" aria-pressed="'+who.includes(n)+'">'+esc(n)+'</button>').join('')+'</div></div></article>'}).join('');
 }
 const MW=[['Boat noodles, Victory Monument','Tue 15 lunch','Small bowls of pork or beef boat noodles; stack the bowls','About 10 AM to 8 PM (his blog)'],
 ['Thipsamai, Maha Chai Rd','Thu 17 brunch','Pad thai wrapped in egg, fresh orange juice','9 AM to midnight, closed Tue'],
@@ -518,27 +522,27 @@ const MW=[['Boat noodles, Victory Monument','Tue 15 lunch','Small bowls of pork 
 ['Pa Tong Go Savoey, Yaowarat','Thu 17 dessert','Fried dough sticks with pandan custard','From 5 PM'],
 ['Prachak roast duck or Jok Prince, Bang Rak','Wed 16 dinner (Option A)','Roast duck on rice; charcoal-cooked congee','Not verified: check on the day']];
 
-$('#mw').innerHTML=MW.map(r=>'<tr>'+r.map((c,i)=>'<td data-l="'+['Spot','Our day','Order','Hours'][i]+'">'+c+'</td>').join('')+'</tr>').join('');
+$('#mw').innerHTML=MW.map(r=>'<tr>'+r.map((c,i)=>'<td data-l="'+['Spot','Our day','Order','Hours'][i]+'">'+(i===0?withMap(c):c)+'</td>').join('')+'</tr>').join('');
 
 /* bucket list */
-const BL=[['Ride a river ferry past Wat Arun','Mon 14'],['See the Reclining Buddha\'s giant feet','Mon 14'],['Feast in the SookSiam food hall','Mon 14'],['Watch the ICONSIAM fountain show','Mon 14'],['Stack 10 bowls of boat noodles','Tue 15'],['Make a wish at Erawan Shrine','Tue 15'],['Sunset drinks on a rooftop','Tue 15'],['Swim in the Andaman Sea','Phuket'],['Buy a snack from a boat','Wed 16'],['Watch the Maeklong train squeeze through','Wed 16'],['Stand on the Mahanakhon glass floor','Wed 16'],['Ride a tuk-tuk','Any day'],['Climb the Golden Mount','Thu 17'],['Find the solid gold Buddha','Thu 17'],['Street-art photo hunt in Talat Noi','Thu 17'],['Chinatown night food crawl','Thu 17'],['Get a Thai massage','Any day'],['Win a bargain at MBK','Tue 15'],['Sunset on Hua Hin beach','Fri 18'],['Dance at the wedding','Hua Hin']];
+const BL=[['Ride a river ferry past Wat Arun','Mon 14'],['See the Reclining Buddha\'s giant feet','Mon 14'],['Feast in the SookSiam food hall','Mon 14'],['Watch the ICONSIAM fountain show','Mon 14'],['Stack 10 bowls of boat noodles','Tue 15'],['Make a wish at Erawan Shrine','Tue 15'],['Sunset drinks on a rooftop','Tue 15'],['Sunset cocktail at a Phuket beach club','Phuket'],['Buy a snack from a boat','Wed 16'],['Watch the Maeklong train squeeze through','Wed 16'],['Stand on the Mahanakhon glass floor','Wed 16'],['Ride a tuk-tuk','Any day'],['Climb the Golden Mount','Thu 17'],['Find the solid gold Buddha','Thu 17'],['Street-art photo hunt in Talat Noi','Thu 17'],['Chinatown night food crawl','Thu 17'],['Get a Thai massage','Any day'],['Win a bargain at MBK','Tue 15'],['Sunset on Hua Hin beach','Fri 18'],['Dance at the wedding','Hua Hin']];
 function renderBucket(){const b=getS('bl',{});const n=Object.keys(b).filter(k=>b[k]).length;
  $('#blcount').textContent=n+' of 20 done';$('#blbar').style.width=(n/20*100)+'%';
  $('#bl').innerHTML=BL.map((x,i)=>'<li><label class="'+(b[i]?'on':'')+'"><input type="checkbox" data-bl="'+i+'"'+(b[i]?' checked':'')+'><span>'+x[0]+'<small>'+x[1]+(b[i]&&b[i]!==true?' · ticked by '+esc(b[i]):'')+'</small></span></label></li>').join('');}
 
 /* polls */
-const POLLS=[['d3','Wed 16: which adventure?',['Floating and railway markets','Stay in town: park, cooking class, Asiatique']],['roof','Tue 15: which rooftop?',['Octave','Sky Bar at Lebua','Above Eleven']],['last','Thu 17: last Bangkok dinner?',['Chinatown food crawl','Rooftop dinner','Hotel and an early night']],['hh','Hua Hin: free morning plan?',['Vana Nava water park','Khao Takiab and beach','Pool and rest']],['pk','Phuket boat day?',['Phang Nga Bay and sea canoes','Phi Phi speedboat and snorkelling']]];
+const POLLS=[['d3','Wed 16: which adventure?',['Floating and railway markets','Stay in town: park, cooking class, Asiatique']],['roof','Tue 15: which rooftop?',['Octave','Sky Bar at Lebua','Above Eleven']],['last','Thu 17: last Bangkok dinner?',['Chinatown food crawl','Rooftop dinner','Hotel and an early night']],['hh','Hua Hin: free morning plan?',['Vana Nava water park','Khao Takiab and beach','Pool and rest']],['pk','Phuket: optional boat trip?',['Coral Island half day','Phang Nga Bay day trip','No boat, more beach']]];
 function renderPolls(){
  $('#polls').innerHTML=POLLS.map(p=>{const v=getS('v-'+p[0],{}),names=Object.keys(v),tot=names.length;
   return '<div class="poll"><h3>'+p[1]+'</h3>'+p[2].map((o,i)=>{const who=names.filter(n=>v[n]===i);const pct=tot?Math.round(who.length/tot*100):0;
    return '<div class="opt"><button data-poll="'+p[0]+'" data-o="'+i+'" aria-pressed="'+(me&&v[me]===i)+'">'+o+'</button><b>'+who.length+'</b><div class="bar"><i style="width:'+pct+'%"></i></div><div class="voters">'+who.map(esc).join(', ')+'</div></div>'}).join('')+(me?'':'<p class="empty">Pick your name in the pink bar to vote.</p>')+'</div>'}).join('');
 }
 const XP=[['Wat Pho','Temples','The 46-metre golden Reclining Buddha.','Mon 14'],['Grand Palace','Temples','Emerald Buddha and royal halls. Only if confirmed open.','Mon 14'],['Wat Arun by ferry','Boats','Cross the river for the Temple of Dawn.','Mon 14'],['Golden Mount','Temples','Spiral climb, big views.','Thu 17'],['Damnoen Saduak','Markets','Floating market, boats full of snacks.','Wed 16'],['Maeklong Railway Market','Markets','A train through the middle of a market.','Wed 16'],['Mahanakhon SkyWalk','Adventure','Glass floor, 300 m up.','Wed 16'],['Thai massage','Chill','An hour of bliss after walking all day.','Any afternoon'],['Talat Noi','Neighbourhoods','Street art, old shophouses, river cafes.','Thu 17'],['Chinatown crawl','Food','Neon, sizzling woks and desserts.','Thu 17'],['Thai cooking class','Adventure','Cook lunch, then eat it.','Wed 16, plan B'],['Erawan Shrine','Temples','Incense, flowers and dancers in the city centre.','Tue 15']];
-$('#xp').innerHTML=XP.map(x=>'<div class="card"><p class="where" style="margin:0 0 4px">'+x[1]+' · '+x[3]+'</p><h3>'+x[0]+'</h3><p style="margin:0">'+x[2]+'</p></div>').join('');
+$('#xp').innerHTML=XP.map(x=>'<div class="card"><p class="where" style="margin:0 0 4px">'+x[1]+' · '+x[3]+'</p><h3>'+withMap(x[0])+'</h3><p style="margin:0">'+x[2]+'</p></div>').join('');
 
 /* shopping */
 const SH=[['Siam Paragon','Mall','Glossy mall, Sea Life aquarium in the basement, huge food hall.','Tue 15'],['MBK Center','Bargains','Phones, cases, clothes, souvenirs. Haggle.','Tue 15'],['Siam Square','Street','Teen fashion, cafes and photo spots.','Tue 15'],['centralwOrld','Mall','Giant mall next to Erawan Shrine.','Tue 15'],['ICONSIAM','Mall','Riverside mega-mall with SookSiam.','Mon 14'],['Chinatown','Market','Sampeng Lane for cheap bits and gifts.','Thu 17'],['Floating market','Market','Hats, fans and snacks from boats.','Wed 16'],['Asiatique','Night market','Riverfront shops and a big wheel.','Wed 16, plan B'],['Cicada Market','Art market','Handmade art, music and food. Fri to Sun.','Fri 18'],['Old Phuket Town','Street','Colourful shophouses, cafes and small design shops.','Wed 23']];
-$('#shops').innerHTML=SH.map(x=>'<div class="card"><p class="where" style="margin:0 0 4px">'+x[1]+' · '+x[3]+'</p><h3>'+x[0]+'</h3><p style="margin:0">'+x[2]+'</p></div>').join('');
+$('#shops').innerHTML=SH.map(x=>'<div class="card"><p class="where" style="margin:0 0 4px">'+x[1]+' · '+x[3]+'</p><h3>'+withMap(x[0])+'</h3><p style="margin:0">'+x[2]+'</p></div>').join('');
 function renderWish(){const w=getS('wl',[]);
  $('#wl').innerHTML=w.length?w.map((x,i)=>'<li><input type="checkbox" data-wl="'+i+'"'+(x.g?' checked':'')+' aria-label="Bought" style="width:22px;height:22px;accent-color:var(--pink)"><span class="grow'+(x.g?' got':'')+'"><b>'+esc(x.i)+'</b>'+(x.f?' for '+esc(x.f):'')+' <span class="sub">· '+esc(x.w)+(x.by?' · added by '+esc(x.by):'')+'</span></span><button class="x" data-wldel="'+i+'">Remove</button></li>').join(''):'<li class="empty">Nothing yet. Add the first wish.</li>';}
 $('#wlForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#wlItem').value.trim().slice(0,60);if(!i)return;putS('wl',[...getS('wl',[]),{i,f:$('#wlFor').value.trim().slice(0,24),w:$('#wlWhere').value,g:false,by:me}]);$('#wlItem').value='';$('#wlFor').value=''});
@@ -547,9 +551,9 @@ $('#wlForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#wlItem
 const DEP=[['Morning','8 to 9 AM, recommended'],['Afternoon','around 1 PM'],['Evening','around 5 PM, heavy traffic']];
 function renderDep(){const d=getS('dep',-1);$('#dep').innerHTML=DEP.map((x,i)=>'<button data-dep="'+i+'" aria-pressed="'+(i===d)+'">'+x[0]+'</button>').join('');$('#depTxt').textContent=d<0?'to confirm':DEP[d][0]+', '+DEP[d][1]}
 const HHX=[['Hua Hin Beach','Beach','Long sandy beach for walks, swims when calm, pony rides and sunsets.'],['Vana Nava Water Jungle','Teens love it','Slides and wave pool. Daily 11 AM to 5 PM, tickets from about 800 baht. Some rides closed for now: check before going.'],['Tamarind Market','Food','Food-focused night market. Thu to Sun, about 5 to 11 PM.'],['Cicada Market','Art and music','Handmade art, live music, street food. Fri to Sun, about 4 to 11 PM. Right across from Tamarind.'],['Khao Takiab','Temple','Hilltop temple, big golden Buddha and sea views. Monkeys: hide snacks and sunglasses.'],['Phraya Nakhon Cave','Adventure','Famous sunlit pavilion in a cave. Steep 430 m climb, or a 200-baht boat to Laem Sala and a shorter hike. Park open 8 AM to 3:30 PM. Go early.'],['Monsoon Valley Vineyard','Countryside','Vineyard views, lunch and a very different Thailand.'],['Hua Hin Night Market','Food','Every night from 6 PM in the town centre.']];
-$('#hhx').innerHTML=HHX.map(x=>'<div class="card"><p class="where" style="margin:0 0 4px">'+x[1]+'</p><h3>'+x[0]+'</h3><p style="margin:0">'+x[2]+'</p></div>').join('');
+$('#hhx').innerHTML=HHX.map(x=>'<div class="card"><p class="where" style="margin:0 0 4px">'+x[1]+'</p><h3>'+withMap(x[0])+'</h3><p style="margin:0">'+x[2]+'</p></div>').join('');
 const HHR=[['Baan Itsara','Beachfront Thai seafood. Good for sharing dishes.'],['Ketsarin','Seafood over the water, Naresdamri Road.'],['Big Fish & Bar','Beachfront at the Hua Hin Marriott. Seafood plus steaks.']];
-$('#hhr').innerHTML=HHR.map(x=>'<div class="card"><h3>'+x[0]+'</h3><p style="margin:0">'+x[1]+'</p></div>').join('');
+$('#hhr').innerHTML=HHR.map(x=>'<div class="card"><h3>'+withMap(x[0])+'</h3><p style="margin:0">'+x[1]+'</p></div>').join('');
 
 /* budget */
 function renderBudget(){
@@ -649,28 +653,62 @@ const S=[
 
 const RT={day1:['hotel','wp','wa','fm','ic'],day2:['hotel','jt','mbk','vm','sp','es','cw','oc'],day3:['hotel','mn','br'],day4:['hotel','jf','gm','ws','wt','tn','tk']};
 const river=[[13.762,100.496],[13.752,100.4895],[13.745,100.4905],[13.738,100.499],[13.733,100.507],[13.727,100.5125],[13.718,100.5145],[13.709,100.508],[13.701,100.505],[13.698,100.512]];
-const drawB=makeMap({svg:'#bmap',dayEl:'#bf',catEl:'#bc',listEl:'#blist',infoEl:'#binfo',S,RT,town:'Bangkok',b:[100.472,100.598,13.698,13.762],
- days:[['all','All days'],['day1','Mon 14'],['day2','Tue 15'],['day3','Wed 16'],['day4','Thu 17']],inset:'Day trip, 1.5 h south-west',i1:'Damnoen',i2:'Maeklong',
- water:(px,py,W)=>'<path d="M'+river.map(p=>px(p[1]).toFixed(1)+' '+py(p[0]).toFixed(1)).join(' L')+'" fill="none" stroke="#3ed1cb" stroke-width="'+(W<520?10:16)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>'});
 const HS=[['hb','Hua Hin Beach','Long sandy beach. Sunset walks and pony rides.',12.5690,99.9650,'all','beach'],['nm','Hua Hin Night Market','Every night from 6 PM.',12.5713,99.9570,'all','market'],['ks','Ketsarin','Seafood over the water.',12.5742,99.9625,'all','food'],['bi','Baan Itsara','Beachfront Thai seafood.',12.5850,99.9585,'all','food'],['bf','Big Fish & Bar','At the Hua Hin Marriott, on the beach.',12.5810,99.9590,'all','food'],['tm','Tamarind Market','Food market. Thu to Sun, about 5 to 11 PM.',12.5378,99.9612,'all','market'],['cm','Cicada Market','Art and music. Fri to Sun, about 4 to 11 PM.',12.5392,99.9648,'all','market'],['vn','Vana Nava Water Jungle','Water park, 11 AM to 5 PM.',12.5440,99.9575,'all','fun'],['kt','Khao Takiab','Hilltop temple and monkeys.',12.5175,99.9800,'all','temple'],['pn','Phraya Nakhon Cave','Sunlit cave pavilion, about 1.5 h south.',0,0,'all','nature','i1'],['mv','Monsoon Valley Vineyard','Vineyard and lunch, about 1 h inland.',0,0,'all','nature','i2']];
 const coast=[[12.598,99.9605],[12.585,99.9608],[12.575,99.9637],[12.565,99.9662],[12.55,99.9678],[12.54,99.969],[12.53,99.973],[12.52,99.979],[12.512,99.987],[12.502,99.992]];
-const drawH=makeMap({svg:'#hmap',catEl:'#hc',listEl:'#hlist',infoEl:'#hinfo',S:HS,town:'Hua Hin',b:[99.945,99.998,12.505,12.595],labels:true,inset:'Day trips',i1:'Cave',i2:'Vineyard',
- water:(px,py,W,H)=>'<path d="M'+coast.map(p=>px(p[1]).toFixed(1)+' '+py(p[0]).toFixed(1)).join(' L')+' L'+W+' '+H+' L'+W+' 0 Z" fill="#3ed1cb" opacity=".35"/><path d="M'+coast.map(p=>px(p[1]).toFixed(1)+' '+py(p[0]).toFixed(1)).join(' L')+'" fill="none" stroke="#ffd98a" stroke-width="6" stroke-linecap="round"/><text x="'+(W-90)+'" y="40" font-size="13" font-weight="700" fill="currentColor" opacity=".6">Gulf of Thailand</text>'});
 
 /* Phuket */
-const PD=[['Mon 21 · Arrival','Settle in, sunset by the sea',[['Midday','Van from Hua Hin to Bangkok airport'],['Afternoon','Flight to Phuket'],['Evening','Check in, barefoot dinner on the beach']]],
-['Tue 22 · Island day','Big boat adventure',[['8:00 AM','Pick-up for the boat trip (vote on the Experiences tab)'],['Day','Phang Nga Bay: limestone towers, sea canoes, James Bond Island. Or Phi Phi: speedboat, snorkelling, Maya Bay views'],['Evening','Hotel pool, easy dinner']]],
-['Wed 23 · Island highlights','Temples, Old Town, sunset',[['9:00 AM','Big Buddha: 45 m white marble, huge views'],['10:30 AM','Wat Chalong, the island\'s biggest temple'],['12:30 PM','Old Phuket Town: colourful shophouses on Thalang Road, Mee Hokkien lunch'],['3:00 PM','Beach and pool time'],['6:00 PM','Sunset at Promthep Cape']]],
-['Thu 24 · Last morning','Swim, pack, fly',[['Morning','Kata or Karon beach, last mango smoothie'],['Midday','Check out'],['Afternoon','Airport, 1 to 1.5 hours from the south beaches']]]];
-$('#pdays').innerHTML='<div class="grid">'+PD.map(d=>'<div class="card"><p class="where" style="margin:0 0 4px">'+d[0]+'</p><h3>'+d[1]+'</h3><ul class="list">'+d[2].map(x=>'<li><b style="min-width:84px;color:var(--pinkd)">'+x[0]+'</b><span class="grow">'+x[1]+'</span></li>').join('')+'</ul></div>').join('')+'</div>';
-const PS=[['pt','Patong Beach','Busy, lively beach and nightlife.',7.8960,98.2965,'all','beach'],['kr','Karon Beach','Long, wide family beach.',7.8470,98.2945,'all','beach'],['ka','Kata Beach','Soft sand, good swimming, laid-back.',7.8200,98.2985,'all','beach'],['bb','Big Buddha','45 m marble Buddha on a hilltop.',7.8275,98.3127,'all','temple'],['wc','Wat Chalong','Phuket\'s biggest temple.',7.8460,98.3370,'all','temple'],['ot','Old Phuket Town','Painted shophouses, cafes, Mee Hokkien.',7.8850,98.3880,'all','sight'],['pc','Promthep Cape','The island\'s famous sunset spot.',7.7620,98.3055,'all','nature'],['bz','Banzaan Market','Fresh market and food stalls in Patong.',7.8930,98.3000,'all','market'],['ap','Phuket Airport (HKT)','In the north of the island.',8.1100,98.3170,'all','sight'],['pn2','Phang Nga Bay','Limestone islands and sea canoes. Boat trip.',0,0,'all','nature','i1'],['pp','Phi Phi Islands','Speedboat, snorkelling, Maya Bay views.',0,0,'all','beach','i2']];
+const PD=[['Mon 21 · Arrival','Land, unwind, sea views',[['Midday','Van from Hua Hin to Bangkok airport'],['Afternoon','Flight to Phuket'],['Evening','Check in, barefoot dinner on the beach']]],
+['Tue 22 · Beach day','Sand, swim, sunset',[['Morning','Kata or Karon beach: swim, sun loungers, coconut'],['Lunch','Beachside Thai seafood'],['Afternoon','Beach club: Catch Beach Club at Bang Tao* or Café del Mar at Kamala*'],['Sunset','Stay for sunset and dinner by the water']]],
+['Wed 23 · Slow day','Pool, beach, last sunset',[['Morning','Lazy breakfast, pool time'],['Optional','Easy half-day boat trip to Coral Island for snorkelling (vote on the Experiences tab)'],['Afternoon','Kata Noi, a quieter little beach'],['Sunset','Promthep Cape, the island\'s famous sunset spot']]],
+['Thu 24 · Last morning','Swim, pack, fly',[['Morning','One last swim and a mango smoothie'],['Midday','Check out'],['Afternoon','Airport, 1 to 1.5 hours from the south beaches']]]];
+$('#pdays').innerHTML='<div class="grid">'+PD.map(d=>'<div class="card"><p class="where" style="margin:0 0 4px">'+d[0]+'</p><h3>'+d[1]+'</h3><ul class="list">'+d[2].map(x=>'<li><b style="min-width:84px;color:var(--pinkd)">'+x[0]+'</b><span class="grow">'+withMap(x[1])+'</span></li>').join('')+'</ul></div>').join('')+'</div>';
+const PS=[['pt','Patong Beach','Busy, lively beach and nightlife.',7.8960,98.2965,'all','beach'],['kr','Karon Beach','Long, wide family beach.',7.8470,98.2945,'all','beach'],['ka','Kata Beach','Soft sand, good swimming, laid-back.',7.8200,98.2985,'all','beach'],['bb','Big Buddha','45 m marble Buddha on a hilltop.',7.8275,98.3127,'all','temple'],['wc','Wat Chalong','Phuket\'s biggest temple.',7.8460,98.3370,'all','temple'],['ot','Old Phuket Town','Painted shophouses, cafes, Mee Hokkien.',7.8850,98.3880,'all','sight'],['pc','Promthep Cape','The island\'s famous sunset spot.',7.7620,98.3055,'all','nature'],['bz','Banzaan Market','Fresh market and food stalls in Patong.',7.8930,98.3000,'all','market'],['ap','Phuket Airport (HKT)','In the north of the island.',8.1100,98.3170,'all','sight'],['pn2','Phang Nga Bay','Limestone islands and sea canoes. Boat trip.',0,0,'all','nature','i1'],['ci','Coral Island','Optional half-day boat trip, snorkelling.',0,0,'all','beach','i2'],['cb','Catch Beach Club*','Day beds and sunset at Bang Tao.',8.0010,98.2930,'all','beach'],['cdm','Café del Mar*','Beach club at Kamala.',7.9655,98.2770,'all','beach']];
 const isle=[[8.14,98.28],[8.10,98.285],[8.03,98.275],[7.97,98.28],[7.92,98.285],[7.89,98.292],[7.85,98.288],[7.82,98.293],[7.79,98.296],[7.76,98.302],[7.765,98.33],[7.79,98.355],[7.82,98.375],[7.86,98.40],[7.90,98.41],[7.97,98.42],[8.03,98.41],[8.09,98.38],[8.14,98.35]];
-const drawP=makeMap({svg:'#pmap',catEl:'#pc',listEl:'#plist',infoEl:'#pinfo',S:PS,town:'Phuket',b:[98.24,98.46,7.745,8.14],labels:true,inset:'Boat trips',i1:'Phang Nga',i2:'Phi Phi',
- water:(px,py,W,H)=>'<rect width="'+W+'" height="'+H+'" fill="#3ed1cb" opacity=".3"/><path d="M'+isle.map(p=>px(p[1]).toFixed(1)+' '+py(p[0]).toFixed(1)).join(' L')+'Z" fill="var(--bg)" stroke="#ffd98a" stroke-width="4" stroke-linejoin="round"/><text x="16" y="'+(H/2)+'" font-size="13" font-weight="700" fill="currentColor" opacity=".6">Andaman Sea</text>'});
+
+/* Leaflet trip map */
+const DAYS=[['d1','Mon 14','#e4007c','bangkok'],['d2','Tue 15','#ff6f61','bangkok'],['d3','Wed 16','#e8631a','bangkok'],['d4','Thu 17','#d99a00','bangkok'],['d5','Fri 18','#0e8f8a','huahin'],['d6','Sat 19','#1aa3c8','huahin'],['d7','Sun 20','#4a6b8a','huahin'],['d8','Mon 21','#6a5acd','phuket'],['d9','Tue 22','#7a3fb0','phuket'],['d10','Wed 23','#c2185b','phuket'],['d11','Thu 24','#2e8b57','phuket'],['opt','Optional','#8a7d8f','']];
+const TS=[
+['hotel','★','Bangkok Marriott Marquis Queen\'s Park','Our Bangkok base, 14 to 18 Dec.',13.7300,100.5630],
+['d1','1','Grand Palace','Only if confirmed open on 14 Dec.',13.7500,100.4913],['d1','2','Wat Pho','The giant Reclining Buddha.',13.7465,100.4932],['d1','3','Wat Arun','Ferry across from Tha Tien.',13.7437,100.4887],['d1','4','Flower market (Pak Khlong Talat)','If the palace is closed.',13.7426,100.4968],['d1','5','ICONSIAM and SookSiam','Food hall dinner and fountain show.',13.7266,100.5105],
+['d2','1','Jim Thompson House','Opens 10 AM.',13.7493,100.5283],['d2','2','MBK Center','Bargains.',13.7446,100.5300],['d2','3','Victory Monument boat noodles','Mark Wiens lunch.',13.7649,100.5383],['d2','4','Siam Paragon','Mall and Sea Life aquarium.',13.7462,100.5348],['d2','5','Erawan Shrine','Hindu shrine with dancers.',13.7443,100.5404],['d2','6','centralwOrld','Giant mall.',13.7470,100.5395],['d2','7','Octave Rooftop','Rooftop option.',13.7235,100.5840],['d2','7','Sky Bar at Lebua','Rooftop option.',13.7217,100.5170],['d2','7','Above Eleven','Rooftop option.',13.7445,100.5555],
+['d3','1','Damnoen Saduak Floating Market','Option A, early.',13.5196,99.9594],['d3','2','Maeklong Railway Market','11:10 AM train.',13.4070,99.9990],['d3','3','Mahanakhon SkyWalk','Glass floor at sunset.',13.7233,100.5282],['d3','4','Prachak Roasted Duck','Dinner in Bang Rak.',13.7228,100.5150],['d3','B','Benchakitti Forest Park','Option B.',13.7290,100.5560],['d3','B','Asiatique','Option B evening.',13.7045,100.5030],
+['d4','1','Jay Fai and Thipsamai','Brunch on Maha Chai Road.',13.7527,100.5045],['d4','2','Golden Mount (Wat Saket)','Climb for the view.',13.7539,100.5066],['d4','3','Wat Suthat and Giant Swing','',13.7512,100.5013],['d4','4','Wat Traimit','The solid gold Buddha.',13.7378,100.5136],['d4','5','Talat Noi','Street art.',13.7330,100.5135],['d4','6','T&K Seafood','Chinatown food crawl.',13.7393,100.5100],['d4','6','Guay Jub Ouan Pochana','Chinatown food crawl.',13.7412,100.5080],['d4','6','Pa Tong Go Savoey','Dessert.',13.7400,100.5120],
+['d5','1','Hua Hin Beach','Beach walk on arrival.',12.5690,99.9650],['d5','2','Tamarind Market','Food market, from about 5 PM.',12.5378,99.9612],['d5','3','Cicada Market','Art and music, from about 4 PM.',12.5392,99.9648],
+['d6','1','Khao Takiab','Temple, views, monkeys.',12.5175,99.9800],['d6','2','Vana Nava Water Jungle','11 AM to 5 PM.',12.5440,99.9575],
+['d7','1','Hua Hin Night Market','Every night from 6 PM.',12.5713,99.9570],['d7','2','Ketsarin','Seafood over the water.',12.5742,99.9625],['d7','3','Baan Itsara','Beachfront seafood.',12.5850,99.9585],['d7','4','Big Fish & Bar','At the Hua Hin Marriott.',12.5810,99.9590],
+['d8','1','Suvarnabhumi Airport','Flight to Phuket.',13.6900,100.7501],['d8','2','Phuket Airport','Arrive in the evening.',8.1132,98.3169],
+['d9','1','Kata Beach','Morning swim.',7.8200,98.2985],['d9','2','Karon Beach','Long sandy beach.',7.8470,98.2945],['d9','3','Catch Beach Club','Afternoon and sunset, Bang Tao.',8.0010,98.2930],['d9','3','Café del Mar Phuket','Beach club option, Kamala.',7.9655,98.2770],
+['d10','1','Kata Noi Beach','Quiet little beach.',7.8090,98.2985],['d10','2','Promthep Cape','Sunset spot.',7.7620,98.3055],['d10','B','Coral Island','Optional half-day boat trip.',7.7450,98.3720],
+['d11','1','Kata Beach','Last swim.',7.8200,98.2985],['d11','2','Phuket Airport','Flight out.',8.1132,98.3169],
+['opt','·','Phraya Nakhon Cave','Hua Hin half-day trip, if a morning is free.',12.2000,99.9750],['opt','·','Monsoon Valley Vineyard','Hua Hin countryside.',12.4900,99.7900],['opt','·','Phang Nga Bay','Phuket day trip.',8.2747,98.5011],['opt','·','Old Phuket Town','Colourful shophouses.',7.8850,98.3880],['opt','·','Big Buddha Phuket','Hilltop views.',7.8275,98.3127]];
+const REG={bangkok:[[13.68,100.47],[13.77,100.60]],huahin:[[12.50,99.94],[12.60,100.00]],phuket:[[7.74,98.26],[8.12,98.40]]};
+let lm=null,lmLayer=null,lmDay='all';const lmMarkers=[];
+const dayOf=id=>DAYS.find(d=>d[0]===id);
+const dirA=(la,ln)=>'https://www.google.com/maps/dir/?api=1&destination='+la+','+ln;
+function lmPopup(s){const d=dayOf(s[0]);const page=s[0]==='hotel'||(d&&d[3]==='bangkok')?'#bangkok':d&&d[3]==='huahin'?'#huahin':d&&d[3]==='phuket'?'#phuket':'#home';
+ return '<b>'+esc(s[2])+'</b><br><span style="color:'+(d?d[2]:'#e4007c')+';font-weight:700">'+(d?d[1]:'Hotel')+(s[1]!=='★'&&s[1]!=='·'?' · stop '+s[1]:'')+'</span>'+(s[3]?'<br>'+esc(s[3]):'')+'<br><a href="'+dirA(s[4],s[5])+'" target="_blank" rel="noopener">Directions</a> · <a href="'+gm(s[2])+'" target="_blank" rel="noopener">Google Maps</a> · <a href="'+page+'">Plan</a>'}
+function lmIcon(s){const d=dayOf(s[0]);const c=s[0]==='hotel'?'#b30062':d[2];const sq=s[0]==='hotel';
+ return L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14],html:'<div style="width:30px;height:30px;border-radius:'+(sq?'8px':'50%')+';background:'+c+';border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;font:700 13px Figtree,sans-serif;display:flex;align-items:center;justify-content:center">'+esc(s[1])+'</div>'})}
+function lmDraw(fit){if(!lm)return;lmLayer.clearLayers();lmMarkers.length=0;
+ const vis=TS.filter(s=>s[0]==='hotel'||lmDay==='all'||s[0]===lmDay);
+ vis.forEach(s=>{const m=L.marker([s[4],s[5]],{icon:lmIcon(s),title:s[2],zIndexOffset:s[0]==='hotel'?1000:0}).bindPopup(lmPopup(s));m.addTo(lmLayer);lmMarkers.push([s,m])});
+ if(fit){const pts=(lmDay==='all'?vis:vis.filter(s=>s[0]!=='hotel')).map(s=>[s[4],s[5]]);if(pts.length)lm.fitBounds(pts,{padding:[30,30],maxZoom:15})}
+ const groups=DAYS.filter(d=>lmDay==='all'||d[0]===lmDay);
+ $('#lmList').innerHTML=groups.map(d=>{const ss=TS.filter(s=>s[0]===d[0]);return ss.length?'<div><h3 style="color:'+d[2]+'">'+d[1]+'</h3><ul>'+ss.map(s=>'<li><span class="dot" style="background:'+d[2]+'"></span><a href="'+gm(s[2])+'" target="_blank" rel="noopener">'+(s[1]!=='·'?s[1]+'. ':'')+esc(s[2])+'</a></li>').join('')+'</ul></div>':''}).join('')}
+$('#lmDays').innerHTML='<button data-lmd="all" aria-pressed="true">All days</button>'+DAYS.map(d=>'<button data-lmd="'+d[0]+'" aria-pressed="false" style="border-color:'+d[2]+'">'+d[1]+'</button>').join('');
+$('#lmRegion').innerHTML=[['bangkok','Bangkok'],['huahin','Hua Hin'],['phuket','Phuket'],['all','Whole trip'],['hotel','Hotel']].map(r=>'<button data-lmr="'+r[0]+'">'+r[1]+'</button>').join('');
+$('#lmDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lmDay=b.dataset.lmd;$('#lmDays').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));lmDraw(true)});
+$('#lmRegion').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lm)return;const r=b.dataset.lmr;
+ if(REG[r])lm.fitBounds(REG[r]);else if(r==='hotel'){const h=lmMarkers.find(x=>x[0][0]==='hotel');lm.setView([13.7300,100.5630],15);if(h)h[1].openPopup()}else lm.fitBounds(TS.map(s=>[s[4],s[5]]),{padding:[20,20]})});
+function initMap(){
+ if(typeof L==='undefined'){$('#lmMsg').textContent='The map couldn\'t load. Check your connection; the list below still opens each place in Google Maps.';lmDraw();return}
+ if(!lm){lm=L.map('lmap',{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(lm);lmLayer=L.layerGroup().addTo(lm);lmDraw(true)}
+ setTimeout(()=>lm.invalidateSize(),50)}
 
 /* events */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.jump)$('#v-'+d.jump).scrollIntoView({behavior:'smooth'});
+ if(d.city)$('#'+d.city).scrollIntoView({behavior:'smooth'});
  if(d.tog){putS('tog',{...getS('tog',{}),[d.tog]:+d.v})}
  if(d.me!==undefined){me=d.me;local.set('me',me);renderAll()}
  if(d.delmem){const m=getS('members',[]);if(m.length)putS('members',m.slice(0,-1))}
@@ -692,11 +730,12 @@ function renderAll(){renderMembers();renderDays();renderPassport();renderBucket(
 renderAll();
 
 /* routing */
-const pages=['home','bangkok','food','experiences','shopping','huahin','phuket','guide'];
-function route(){let h=location.hash.slice(1);if(!pages.includes(h))h='home';
+const CITYH={bangkok:'it-bkk',huahin:'it-hh',phuket:'it-pk'};
+const pages=['home','itinerary','food','experiences','shopping','map','guide'];
+function route(){let h=location.hash.slice(1);const cj=CITYH[h];if(cj)h='itinerary';if(!pages.includes(h))h='home';
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+h));
  document.querySelectorAll('.pnav a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- window.scrollTo(0,0);if(h==='bangkok')drawB();if(h==='huahin')drawH();if(h==='phuket')drawP()}
+ if(cj)setTimeout(()=>$('#'+cj).scrollIntoView(),30);else window.scrollTo(0,0);if(h==='map')initMap()}
 window.addEventListener('hashchange',route);route();
 
 /* connect shared data (Vercel API) */
