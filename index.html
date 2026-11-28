@@ -700,7 +700,7 @@ function route(){let h=location.hash.slice(1);if(!pages.includes(h))h='home';
 window.addEventListener('hashchange',route);route();
 
 /* connect shared data (Vercel API) */
-async function pull(){try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok){online=false;syncMsg(r.status===503?'local':'off');if(r.status===503){$('#upWrap').style.display='none'}return}
+async function pull(){try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok){online=false;const none=r.status===503||r.status===404||r.status===405;syncMsg(none?'local':'off');if(none){$('#upWrap').style.display='none';$('#upMsg').textContent='Photo uploads need shared storage, which this host does not have.'}return}
  const j=await r.json();Object.assign(ST,j.state||{});needCode=!!j.needCode;online=true;syncMsg(needCode&&!code()?'code':'shared');renderAll()}catch(e){online=false;syncMsg('local')}}
 $('#codeForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#codeIn').value.trim();if(!v)return;local.set('code',v);$('#codeIn').value='';syncMsg('shared')});
 syncMsg('wait');pull();setInterval(()=>{if(!document.hidden)pull()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
