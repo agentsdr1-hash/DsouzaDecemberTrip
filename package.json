@@ -1,0 +1,9 @@
+{
+  "name": "sawasdee-thailand",
+  "private": true,
+  "type": "module",
+  "description": "Family trip site: Bangkok, Hua Hin and Phuket, December 2026",
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}
