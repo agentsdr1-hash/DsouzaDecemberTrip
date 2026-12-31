@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="build" content="1798694668">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sawasdee Thailand!</title>
@@ -777,5 +778,7 @@ syncMsg('wait');pull();setInterval(()=>{if(!document.hidden)pull()},20000);docum
 </script>
 <script>/* phones: open Google Maps links in the same tab so iOS and Android hand off to the Google Maps app */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="google.com/maps"]');if(a&&matchMedia('(pointer:coarse)').matches)a.removeAttribute('target')},true);</script>
+<script>/* auto-refresh if a newer version is live (beats phone caching) */
+(function(){var me=(document.querySelector('meta[name=build]')||{}).content;function chk(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&me&&m[1]!==me&&sessionStorage.getItem('sth-rl')!==m[1]){sessionStorage.setItem('sth-rl',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();</script>
 </body>
 </html>
