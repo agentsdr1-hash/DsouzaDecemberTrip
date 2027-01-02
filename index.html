@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1798863895">
+<meta name="build" content="1798864811">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sawasdee Thailand &amp; Namaste India</title>
@@ -113,6 +113,7 @@ footer{font-size:14px;color:var(--mut)}
 .hotelcard{display:grid;gap:4px;background:#fff;border:2px solid var(--pink);border-radius:18px;padding:16px 18px;margin:14px 0;box-shadow:0 6px 18px rgba(228,0,124,.12)}.hotelcard .hk{font:600 13px Mitr,sans-serif;color:var(--pinkd);text-transform:uppercase;letter-spacing:.04em}.hotelcard .hn{font:700 22px Mitr,sans-serif;line-height:1.2}.hotelcard small{color:var(--mut)}.hotelcard .ml{margin:4px 6px 0 0}
 .gl{list-style:none;margin:0;padding:0}.gl li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}.gl time{font:600 16px Mitr,sans-serif;color:var(--pinkd);text-align:right;white-space:nowrap}.gl small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.gl .ml{margin-left:6px}@media(max-width:600px){.gl li{grid-template-columns:70px minmax(0,1fr)}.gl time{font-size:14px}}
 .gl li{grid-template-columns:88px 28px minmax(0,1fr)}.gl input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--pink)}.gl li.done b,.gl li.done small{opacity:.5}.gl li.done b{text-decoration:line-through}@media(max-width:600px){.gl li{grid-template-columns:70px 26px minmax(0,1fr)}}.daysel select,#thSel{font:600 16px inherit;padding:8px 12px;border-radius:12px;border:2px solid var(--pink);background:#fff;margin-left:6px}#thSel{margin:6px 0 0 6px}section[hidden]{display:none!important}
+.daybar{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:var(--pink);color:#fff;border:0;border-radius:18px;padding:14px 18px;margin:10px 0 4px;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(228,0,124,.18)}.daybar .dbt{display:flex;flex-direction:column;gap:2px}.daybar .dn{font:700 19px Mitr,sans-serif}.daybar .dt{font-size:15px;opacity:.92}.daybar .chev{font-size:22px;transition:transform .2s}.daybar.open .chev{transform:rotate(180deg)}.daybar.today{background:linear-gradient(135deg,#ff6f00,#e4007c);outline:3px solid #ffd166}.daybody{padding-top:8px}.daybody[hidden],.day[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -790,33 +791,31 @@ async function pull(){try{const r=await fetch('/api/state',{cache:'no-store'});i
  const j=await r.json();Object.assign(ST,j.state||{});needCode=!!j.needCode;online=true;syncMsg(needCode&&!code()?'code':'shared');renderAll()}catch(e){online=false;syncMsg('local')}}
 $('#codeForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#codeIn').value.trim();if(!v)return;local.set('code',v);$('#codeIn').value='';syncMsg('shared')});
 syncMsg('wait');pull();setInterval(()=>{if(!document.hidden)pull()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
-/* India: day picker + tick-off; Thailand: jump-to-day */
+/* India + Thailand: day bars (accordion) + India tick-off */
 (function(){
- var pg=document.getElementById('p-india');if(!pg)return;
- var secs=[].slice.call(pg.querySelectorAll('section')).filter(function(x){var h=x.querySelector('h2');return h&&/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [A-Z][a-z]{2}/.test(h.textContent)});
- secs.forEach(function(x){var lab=x.querySelector('h2').textContent.split(' · ')[0];x.dataset.day=lab;
-  [].forEach.call(x.querySelectorAll('.gl li'),function(li){var b=li.querySelector('b');var id='in-'+lab.replace(/\W+/g,'')+'-'+((b?b.textContent:'').replace(/\W+/g,'').slice(0,40));var cb=document.createElement('input');cb.type='checkbox';cb.dataset.done=id;cb.setAttribute('aria-label','Done');li.insertBefore(cb,li.children[1]);li.dataset.id=id})});
  var today=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
- var idx=secs.findIndex(function(x){return x.dataset.day===today});
- if(idx<0){var y=new Date().getFullYear();idx=(new Date()<new Date(2026,11,30))?0:secs.length-1}
- var saved=sessionStorage.getItem('sth-inday');if(saved!==null&&(saved==='all'||secs[+saved]))idx=saved;
- var bar=document.createElement('section');bar.className='band daysel';bar.style.padding='16px max(5vw,16px) 0';
- bar.innerHTML='<div class="wrap"><label for="indSel"><b>Pick a day</b></label> <select id="indSel">'+secs.map(function(x,i){return '<option value="'+i+'">'+x.dataset.day+(x.dataset.day===today?' (today)':'')+'</option>'}).join('')+'<option value="all">All days</option></select></div>';
- var first=pg.querySelector('section');first.parentNode.insertBefore(bar,first.nextSibling);
- var sel=bar.querySelector('select');sel.value=String(idx);
- var edge=[].slice.call(pg.querySelectorAll('section')).find(function(x){return secs.indexOf(x)<0&&x.textContent.indexOf('Edgewater Airbnb')>=0});
- function show(v){secs.forEach(function(x,i){x.hidden=!(v==='all'||+v===i)});if(edge)edge.hidden=!(v==='all'||/Dec|Fri 1 Jan/.test(secs[+v]?secs[+v].dataset.day:''))}
- show(String(idx));
- sel.addEventListener('change',function(){sessionStorage.setItem('sth-inday',sel.value);show(sel.value)});
- window.renderIndia=function(){var it=getS('itin',{});[].forEach.call(pg.querySelectorAll('.gl li[data-id]'),function(li){var c=li.querySelector('input');c.checked=!!it[li.dataset.id];li.classList.toggle('done',c.checked)})};
- pg.addEventListener('change',function(e){var li=e.target.closest('li[data-id]');if(li)li.classList.toggle('done',e.target.checked)});
- var ra=renderAll;renderAll=function(){ra.apply(this,arguments);window.renderIndia()};
- window.renderIndia();
- /* Thailand jump */
- var itbar=document.querySelector('#p-itinerary .itbar .wrap');
- if(itbar&&typeof D!=='undefined'){var opts=D.map(function(d){return [d.tab,'v-'+d.id]}).concat([['Fri 18','it-hh'],['Sat 19','it-hh'],['Sun 20','it-hh'],['Mon 21','it-hh'],['Tue 22','it-pk'],['Wed 23','it-pk'],['Thu 24','it-pk']]);
-  var s2=document.createElement('select');s2.id='thSel';s2.setAttribute('aria-label','Jump to day');s2.innerHTML='<option value="">Jump to day</option>'+opts.map(function(o){return '<option value="'+o[1]+'">'+o[0]+'</option>'}).join('');
-  itbar.appendChild(s2);s2.addEventListener('change',function(){var t=document.getElementById(s2.value);if(t)t.scrollIntoView({behavior:'smooth'});s2.value=''})}
+ function mkBar(label,title,isToday){var b=document.createElement('button');b.type='button';b.className='daybar'+(isToday?' today':'');b.setAttribute('aria-expanded','false');b.innerHTML='<span class="dbt"><span class="dn">'+label+(isToday?' · Today':'')+'</span>'+(title?'<span class="dt">'+title+'</span>':'')+'</span><span class="chev" aria-hidden="true">&#9662;</span>';return b}
+ function wire(bar,body,open){function set(o){body.hidden=!o;bar.setAttribute('aria-expanded',String(o));bar.classList.toggle('open',o)}set(open);bar.addEventListener('click',function(){set(body.hidden)})}
+ var pg=document.getElementById('p-india');
+ if(pg){
+  var secs=[].slice.call(pg.querySelectorAll('section')).filter(function(x){var h=x.querySelector('h2');return h&&/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [A-Z][a-z]{2}/.test(h.textContent)});
+  var edge=[].slice.call(pg.querySelectorAll('section')).find(function(x){return secs.indexOf(x)<0&&x.textContent.indexOf('Edgewater Airbnb')>=0});
+  var anyToday=secs.some(function(x){return x.querySelector('h2').textContent.split(' · ')[0]===today});
+  secs.forEach(function(x,i){var h=x.querySelector('h2');var parts=h.textContent.split(' · ');var lab=parts[0];var title=parts.slice(1).join(' · ');x.dataset.day=lab;
+   [].forEach.call(x.querySelectorAll('.gl li'),function(li){var b=li.querySelector('b');var id='in-'+lab.replace(/\W+/g,'')+'-'+((b?b.textContent:'').replace(/\W+/g,'').slice(0,40));var cb=document.createElement('input');cb.type='checkbox';cb.dataset.done=id;cb.setAttribute('aria-label','Done');li.insertBefore(cb,li.children[1]);li.dataset.id=id});
+   var wrap=x.querySelector('.wrap');var body=document.createElement('div');body.className='daybody';
+   while(wrap.firstChild)body.appendChild(wrap.firstChild);h.remove();
+   if(i===0&&edge){var hc=edge.querySelector('.hotelcard');if(hc)body.insertBefore(hc,body.firstChild);edge.remove()}
+   var isT=lab===today;var bar=mkBar('Day '+(i+1)+' · '+lab,title,isT);wrap.appendChild(bar);wrap.appendChild(body);
+   x.style.paddingTop='6px';x.style.paddingBottom='6px';
+   wire(bar,body,isT||(!anyToday&&i===secs.length-1))});
+  window.renderIndia=function(){var it=getS('itin',{});[].forEach.call(pg.querySelectorAll('.gl li[data-id]'),function(li){var c=li.querySelector('input');c.checked=!!it[li.dataset.id];li.classList.toggle('done',c.checked)})};
+  pg.addEventListener('change',function(e){var li=e.target.closest('li[data-id]');if(li)li.classList.toggle('done',e.target.checked)});
+  var ra=renderAll;renderAll=function(){ra.apply(this,arguments);window.renderIndia()};
+  window.renderIndia();
+ }
+ /* Thailand: Bangkok days as bars */
+ if(typeof D!=='undefined'){D.forEach(function(d,i){var sec=document.getElementById('v-'+d.id);if(!sec)return;var t=(d.title||'').replace(/^Day \d+: /,'');t=t.charAt(0).toUpperCase()+t.slice(1);var bar=mkBar('Day '+(i+1)+' · '+d.tab,t,d.tab===today);sec.parentNode.insertBefore(bar,sec);wire(bar,sec,false)});var j=document.getElementById('jump');if(j)j.style.display='none'}
 })();
 }
 </script>
